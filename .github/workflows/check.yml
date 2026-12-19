@@ -1,16 +1,56 @@
-name: Validate book practice
+name: CI — tests
 on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
 jobs:
-  check:
+  tests:
+    name: Модульные и сквозные тесты
     runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      BOOK_REPORT_DIR: ci-reports
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - name: Получить исходники
+        uses: actions/checkout@v4
+      - name: Установить Node.js 24
+        uses: actions/setup-node@v4
         with:
           node-version: '24'
           cache: npm
-      - run: npm ci --omit=optional
-      - run: npm run build
-      - run: npm test
-      - run: npm run check:format
-      - run: npm run lint
+      - name: Установить зависимости
+        run: npm ci --omit=optional
+      - name: Собрать три сервиса TypeScript
+        run: npm run build
+      - name: Проверить ESLint и форматирование
+        run: |
+          npm run lint
+          npm run check:format
+      - name: Модульные тесты — Auth JWT и переходы Saga
+        run: |
+          mkdir -p ci-reports
+          npm test -- --verbose --json --outputFile=ci-reports/unit.json 2>&1 | tee ci-reports/unit.log
+      - name: Создать настройки тестового окружения
+        run: node scripts/init-env.cjs
+      - name: Запустить сервисы, PostgreSQL, Redis и Kafka в Docker
+        run: docker compose up --build -d
+      - name: Дождаться готовности HTTP API
+        run: node scripts/wait-for-services.cjs
+      - name: Сквозные интеграционные тесты — 20 сценариев API и Kafka
+        run: npm run test:integration 2>&1 | tee ci-reports/integration.log
+      - name: Показать список и результаты тестов в Summary
+        if: always()
+        run: node scripts/ci-summary.cjs
+      - name: Сохранить отчёты и журналы тестов
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results
+          path: ci-reports/
+          if-no-files-found: warn
+          retention-days: 14
+      - name: Журналы контейнеров при ошибке
+        if: failure()
+        run: docker compose logs --no-color --tail=80
+      - name: Остановить тестовое окружение
+        if: always()
+        run: docker compose down

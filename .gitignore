@@ -5,3 +5,4 @@ node_modules/
 ../runtime/
 coverage/
 k8s/secret.local.yaml
+ci-reports/
