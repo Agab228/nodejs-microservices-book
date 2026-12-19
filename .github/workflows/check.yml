@@ -1,5 +1,8 @@
 name: CI — tests
 on: [push, pull_request, workflow_dispatch]
+defaults:
+  run:
+    shell: bash
 permissions:
   contents: read
 jobs:
@@ -31,6 +34,10 @@ jobs:
           npm test -- --verbose --json --outputFile=ci-reports/unit.json 2>&1 | tee ci-reports/unit.log
       - name: Создать настройки тестового окружения
         run: node scripts/init-env.cjs
+      - name: Подготовить права каталога Kafka на Linux
+        run: |
+          mkdir -p ../runtime/docker/kafka
+          sudo chown 1000:1000 ../runtime/docker/kafka
       - name: Запустить сервисы, PostgreSQL, Redis и Kafka в Docker
         run: docker compose up --build -d
       - name: Дождаться готовности HTTP API
@@ -54,3 +61,4 @@ jobs:
       - name: Остановить тестовое окружение
         if: always()
         run: docker compose down
+
