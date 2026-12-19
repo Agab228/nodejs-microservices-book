@@ -1,0 +1,27 @@
+### Создание пользователя
+POST http://127.0.0.1:9000/api/account/user
+Content-Type: application/json
+
+{"login":"student","password":"StudyPass123!","phone":"9001234567","firstName":"Иван","lastName":"Учебный"}
+
+### Вход
+POST http://127.0.0.1:9001/api/auth/login
+Content-Type: application/json
+
+{"login":"student","password":"StudyPass123!"}
+
+### Укажите userId из ответа создания пользователя
+@userId = REPLACE_WITH_USER_UUID
+POST http://127.0.0.1:9002/api/transaction
+Content-Type: application/json
+
+{"userId":"{{userId}}","amount":"10000","transactionType":"DEPOSIT"}
+
+### Получить баланс
+GET http://127.0.0.1:9000/api/account/user/{{userId}}
+
+### Обновить токены
+POST http://127.0.0.1:9001/api/auth/refresh/token
+Content-Type: application/json
+
+{"refresh":"REPLACE_WITH_REFRESH_JWT"}

@@ -1,0 +1,40 @@
+{
+  "name": "nodejs-book-practice",
+  "version": "1.0.0",
+  "private": true,
+  "workspaces": [
+    "account",
+    "auth",
+    "transaction"
+  ],
+  "scripts": {
+    "build": "npm run build --workspaces",
+    "test": "jest --runInBand",
+    "test:integration": "node scripts/integration.cjs",
+    "start:local": "node scripts/local.cjs start",
+    "stop:local": "node scripts/local.cjs stop",
+    "format": "prettier --write \"{account,auth,transaction}/src/**/*.ts\"",
+    "check:format": "prettier --check \"{account,auth,transaction}/src/**/*.ts\"",
+    "lint": "eslint \"{account,auth,transaction}/src/**/*.ts\"",
+    "test:migrations": "node scripts/check-migrations.cjs"
+  },
+  "devDependencies": {
+    "@nestjs/testing": "^10.4.0",
+    "@types/express": "^4.17.23",
+    "@types/jest": "^29.5.14",
+    "@types/node": "^22.15.0",
+    "@types/supertest": "^6.0.3",
+    "eslint": "^9.39.5",
+    "jest": "^29.7.0",
+    "prettier": "^3.6.2",
+    "supertest": "^7.1.4",
+    "ts-jest": "^29.4.5",
+    "ts-node": "^10.9.2",
+    "typescript": "~5.8.3",
+    "typescript-eslint": "^8.76.0",
+    "yaml": "^2.8.1"
+  },
+  "optionalDependencies": {
+    "@embedded-postgres/windows-x64": "16.11.0-beta.16"
+  }
+}

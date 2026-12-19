@@ -1,0 +1,7 @@
+node_modules/
+**/dist/
+**/.env
+.env
+../runtime/
+coverage/
+k8s/secret.local.yaml
